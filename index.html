@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Copilot で進める AI 開発 ― ベストプラクティス ビジュアルガイド</title>
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--line:#30363d;
+  --fg:#e6edf3;--muted:#8b949e;--accent:#a371f7;--accent2:#2f81f7;
+  --green:#3fb950;--orange:#d29922;--red:#f85149;--pink:#db61a2;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;background:var(--bg);color:var(--fg);line-height:1.8;overflow-x:hidden}
+a{color:var(--accent2)}
+code,pre{font-family:"Cascadia Code",Consolas,"SFMono-Regular",monospace}
+code{background:var(--bg3);padding:.1em .4em;border-radius:6px;font-size:.9em}
+pre{background:#010409;border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font-size:.85em;line-height:1.6}
+pre code{background:none;padding:0}
+.c-k{color:#ff7b72}.c-s{color:#a5d6ff}.c-c{color:#8b949e}.c-h{color:#d2a8ff;font-weight:bold}
+
+/* progress bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--green));z-index:100;transition:width .1s}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(13,17,23,.8);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .inner{max-width:1200px;margin:0 auto;display:flex;gap:4px;padding:8px 16px;overflow-x:auto;scrollbar-width:none}
+nav a{color:var(--muted);text-decoration:none;font-size:.82em;padding:6px 12px;border-radius:20px;white-space:nowrap;transition:.2s}
+nav a:hover,nav a.active{color:var(--fg);background:var(--bg3)}
+
+/* hero */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 20px 40px;position:relative;overflow:hidden}
+.hero canvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;opacity:.8}
+.hero > *:not(canvas){position:relative;z-index:1}
+.badge{display:inline-block;border:1px solid var(--accent);color:var(--accent);padding:4px 14px;border-radius:20px;font-size:.8em;margin-bottom:20px;animation:glow 3s infinite}
+@keyframes glow{50%{box-shadow:0 0 20px rgba(163,113,247,.5)}}
+.hero h1{font-size:clamp(2em,5.5vw,3.8em);line-height:1.25;font-weight:800;background:linear-gradient(135deg,#fff 30%,var(--accent) 60%,var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{color:var(--muted);max-width:680px;margin:20px auto;font-size:1.08em}
+.terminal{width:min(680px,92vw);margin-top:30px;background:#010409;border:1px solid var(--line);border-radius:12px;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.terminal .bar{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.terminal .bar span{width:12px;height:12px;border-radius:50%}
+.terminal .body{padding:16px 18px;font-family:"Cascadia Code",Consolas,monospace;font-size:.88em;min-height:150px;white-space:pre-wrap}
+.cursor{display:inline-block;width:8px;height:1.1em;background:var(--accent);vertical-align:text-bottom;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.scroll-hint{margin-top:40px;color:var(--muted);font-size:.85em;animation:bob 2s infinite}
+@keyframes bob{50%{transform:translateY(8px)}}
+
+/* sections */
+section{max-width:1100px;margin:0 auto;padding:100px 20px 40px}
+.sec-num{color:var(--accent);font-weight:700;font-size:.9em;letter-spacing:.15em}
+h2{font-size:clamp(1.6em,3.5vw,2.4em);margin:6px 0 12px;line-height:1.3}
+h3{font-size:1.2em;margin:8px 0}
+.sec-lead{color:var(--muted);max-width:760px;margin-bottom:36px}
+
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.1s}.reveal.d2{transition-delay:.2s}.reveal.d3{transition-delay:.3s}.reveal.d4{transition-delay:.4s}.reveal.d5{transition-delay:.5s}
+
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:transform .3s,border-color .3s,box-shadow .3s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 10px 30px rgba(163,113,247,.15)}
+.card .icon{font-size:1.9em;margin-bottom:6px;display:inline-block}
+.card:hover .icon{animation:wiggle .5s}
+@keyframes wiggle{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.card p{color:var(--muted);font-size:.93em}
+.tag{display:inline-block;font-size:.72em;padding:2px 9px;border-radius:12px;margin:2px 2px 0 0;border:1px solid}
+.t-green{color:var(--green);border-color:var(--green)}
+.t-blue{color:var(--accent2);border-color:var(--accent2)}
+.t-purple{color:var(--accent);border-color:var(--accent)}
+.t-orange{color:var(--orange);border-color:var(--orange)}
+
+/* autonomy slider */
+.slider-wrap{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.slider-wrap input[type=range]{width:100%;accent-color:var(--accent);margin:14px 0}
+.scale-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:.8em}
+.mode-display{display:grid;grid-template-columns:120px 1fr;gap:22px;align-items:center;margin-top:18px;min-height:170px}
+.mode-display .big{font-size:4.5em;text-align:center;transition:transform .4s}
+.mode-display .big.pop{animation:pop .45s}
+@keyframes pop{0%{transform:scale(.4) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+.mode-display h3{color:var(--accent)}
+.mode-display ul{margin:8px 0 0 20px;color:var(--muted);font-size:.93em}
+@media(max-width:600px){.mode-display{grid-template-columns:1fr}}
+
+/* cycle */
+.cycle{position:relative;width:min(520px,90vw);aspect-ratio:1;margin:0 auto}
+.cycle svg{position:absolute;inset:0;width:100%;height:100%}
+.cycle .ring{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:6 8}
+.cycle .orbit{fill:none;stroke:url(#grad);stroke-width:4;stroke-linecap:round;stroke-dasharray:120 1000;animation:orbit 6s linear infinite}
+@keyframes orbit{to{stroke-dashoffset:-1130}}
+.node{position:absolute;width:150px;transform:translate(-50%,-50%);background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;cursor:pointer;transition:.3s}
+.node:hover,.node.on{border-color:var(--accent);box-shadow:0 0 25px rgba(163,113,247,.4);transform:translate(-50%,-50%) scale(1.06)}
+.node b{display:block;font-size:1.05em}
+.node small{color:var(--muted)}
+.cycle .center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:42%}
+.cycle .center .you{font-size:2.6em;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.cycle-detail{margin-top:24px;min-height:150px}
+.cycle-detail .card{display:none}
+.cycle-detail .card.show{display:block;animation:fadeUp .5s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}}
+@media(max-width:560px){.node{width:112px;padding:8px;font-size:.85em}}
+
+/* compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.compare{grid-template-columns:1fr}}
+.bad,.good{border-radius:12px;padding:16px;border:1px solid}
+.bad{border-color:rgba(248,81,73,.5);background:rgba(248,81,73,.06)}
+.good{border-color:rgba(63,185,80,.5);background:rgba(63,185,80,.06)}
+.bad h4{color:var(--red)}.good h4{color:var(--green)}
+.bad pre,.good pre{margin-top:8px;white-space:pre-wrap}
+.principle-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.ptab{background:var(--bg2);border:1px solid var(--line);color:var(--fg);padding:8px 16px;border-radius:24px;cursor:pointer;font-size:.9em;transition:.2s;font-family:inherit}
+.ptab:hover{border-color:var(--accent)}
+.ptab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ppanel{display:none}
+.ppanel.on{display:block;animation:fadeUp .45s}
+.ppanel > p{color:var(--muted);margin-bottom:14px}
+
+/* layers stack */
+.stack{display:flex;flex-direction:column;gap:10px;perspective:900px}
+.layer{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--c,var(--accent));border-radius:12px;padding:14px 18px;cursor:pointer;transition:.3s}
+.layer:hover{transform:translateX(8px) rotateY(-3deg);border-color:var(--c)}
+.layer .em{font-size:1.7em;text-align:center}
+.layer .path{font-family:Consolas,monospace;font-size:.8em;color:var(--c)}
+.layer .desc{color:var(--muted);font-size:.88em}
+.layer .chev{transition:.3s;color:var(--muted)}
+.layer.open .chev{transform:rotate(90deg)}
+.layer-body{grid-column:1/-1;max-height:0;overflow:hidden;transition:max-height .5s ease}
+.layer.open .layer-body{max-height:900px}
+.layer-body pre{margin-top:12px}
+.layer-body p{color:var(--muted);font-size:.9em;margin-top:10px}
+
+/* file tree */
+.tree{font-family:Consolas,monospace;font-size:.88em;line-height:1.9;background:#010409;border:1px solid var(--line);border-radius:12px;padding:18px 22px;white-space:nowrap;overflow-x:auto}
+.tree div{opacity:0;transform:translateX(-14px);transition:.4s}
+.tree.in div{opacity:1;transform:none}
+.tree .dir{color:var(--accent2)}.tree .f{color:var(--fg)}.tree .n{color:var(--muted);font-family:inherit}
+
+/* sort game */
+.sort-game{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.sort-game{grid-template-columns:1fr}}
+.bin{background:var(--bg2);border:2px dashed var(--line);border-radius:var(--radius);padding:16px;min-height:200px;transition:.3s}
+.bin.over{border-color:var(--accent);background:rgba(163,113,247,.08)}
+.bin h4{margin-bottom:10px}
+.pool{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0;min-height:50px;justify-content:center}
+.chip{background:var(--bg3);border:1px solid var(--line);padding:8px 14px;border-radius:24px;cursor:grab;font-size:.88em;user-select:none;transition:transform .2s;display:inline-block;margin:4px}
+.chip:active{cursor:grabbing}
+.chip.ok{border-color:var(--green);background:rgba(63,185,80,.15)}
+.chip.ng{border-color:var(--red);background:rgba(248,81,73,.15);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.score{text-align:center;color:var(--muted);font-size:.9em}
+.btn{background:var(--accent);color:#fff;border:none;padding:9px 20px;border-radius:24px;cursor:pointer;font-family:inherit;font-size:.9em;transition:.2s}
+.btn:hover{filter:brightness(1.15);transform:translateY(-2px)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+
+/* issue template */
+.issue{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.issue .head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.issue .dot{width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(63,185,80,.25)}
+.issue .bodyx{padding:18px}
+.anno{position:relative;padding:10px 14px;border-radius:8px;margin:8px 0;border-left:3px solid;background:var(--bg3)}
+.anno::after{content:attr(data-note);position:absolute;right:10px;top:-10px;font-size:.7em;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid}
+.a1{border-color:var(--accent2)}.a1::after{color:var(--accent2);border-color:var(--accent2)}
+.a2{border-color:var(--green)}.a2::after{color:var(--green);border-color:var(--green)}
+.a3{border-color:var(--orange)}.a3::after{color:var(--orange);border-color:var(--orange)}
+.a4{border-color:var(--pink)}.a4::after{color:var(--pink);border-color:var(--pink)}
+
+/* timeline */
+.timeline{position:relative;padding-left:36px}
+.timeline::before{content:"";position:absolute;left:12px;top:0;bottom:0;width:2px;background:var(--line)}
+.timeline .fill{position:absolute;left:12px;top:0;width:2px;height:0;background:linear-gradient(var(--accent),var(--accent2));transition:height .2s}
+.step{position:relative;margin-bottom:26px}
+.step::before{content:attr(data-n);position:absolute;left:-36px;top:2px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);color:var(--accent);font-size:.75em;display:flex;align-items:center;justify-content:center;font-weight:700}
+.step p{color:var(--muted);font-size:.93em}
+
+/* flip cards */
+.flip{perspective:1000px;height:210px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);padding:20px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.flip .front{background:linear-gradient(145deg,rgba(248,81,73,.12),var(--bg2))}
+.flip .back{background:linear-gradient(145deg,rgba(63,185,80,.14),var(--bg2));transform:rotateY(180deg)}
+.flip .front h4{color:var(--red)}
+.flip .back h4{color:var(--green)}
+.flip p{color:var(--muted);font-size:.88em}
+.flip .hint{position:absolute;bottom:10px;right:14px;font-size:.7em;color:var(--muted)}
+
+/* checklist */
+.check-wrap{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.ring-prog{display:flex;align-items:center;gap:20px;margin-bottom:18px}
+.ring-prog svg{width:90px;height:90px;transform:rotate(-90deg)}
+.ring-prog circle{fill:none;stroke-width:9}
+.ring-prog .bgc{stroke:var(--bg3)}
+.ring-prog .fgc{stroke:var(--green);stroke-linecap:round;transition:stroke-dashoffset .6s}
+.ring-prog .pct{font-size:1.8em;font-weight:800}
+.checklist h4{margin:16px 0 6px;color:var(--accent)}
+.checklist label{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:8px;cursor:pointer;transition:.2s}
+.checklist label:hover{background:var(--bg3)}
+.checklist input{margin-top:6px;accent-color:var(--green);width:16px;height:16px;flex-shrink:0}
+.checklist input:checked + span{color:var(--muted);text-decoration:line-through}
+
+/* counter stats */
+.stat{text-align:center}
+.stat .num{font-size:2.6em;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat p{color:var(--muted);font-size:.85em}
+
+.callout{border:1px solid var(--accent);background:rgba(163,113,247,.08);border-radius:12px;padding:16px 20px;margin:24px 0}
+.callout b{color:var(--accent)}
+.src li{margin:6px 0;color:var(--muted);font-size:.9em}
+footer{text-align:center;color:var(--muted);font-size:.8em;padding:60px 20px;border-top:1px solid var(--line);margin-top:60px}
+
+#toTop{position:fixed;right:20px;bottom:20px;width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:1.3em;cursor:pointer;opacity:0;transform:scale(.5);transition:.3s;z-index:60}
+#toTop.show{opacity:1;transform:none}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav><div class="inner">
+  <a href="#overview">① 全体像</a>
+  <a href="#cycle">② 開発サイクル</a>
+  <a href="#prompt">③ プロンプト術</a>
+  <a href="#context">④ コンテキスト設計</a>
+  <a href="#delegate">⑤ 任せ方</a>
+  <a href="#issue">⑥ Issue＝プロンプト</a>
+  <a href="#review">⑦ レビューと検証</a>
+  <a href="#techniques">⑧ 実践テクニック</a>
+  <a href="#anti">⑨ アンチパターン</a>
+  <a href="#checklist">⑩ チェックリスト</a>
+</div></nav>
+
+<!-- HERO -->
+<header class="hero">
+  <canvas id="bg"></canvas>
+  <span class="badge">✨ GitHub Copilot ビジュアルガイド 2026</span>
+  <h1>Copilot と一緒に<br>「AI 開発」を回すための教科書</h1>
+  <p class="lead">プロンプトの書き方から、カスタム指示・エージェント・スキル・レビュー運用まで。<br>公式ドキュメントと現場のテクニックを、動く図解でまとめました。</p>
+  <div class="terminal">
+    <div class="bar"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+    <div class="body" id="typing"></div>
+  </div>
+  <div class="scroll-hint">▼ スクロールして始める</div>
+</header>
+
+<!-- 1. OVERVIEW -->
+<section id="overview">
+  <div class="sec-num reveal">CHAPTER 01</div>
+  <h2 class="reveal">Copilot の「モード」を使い分ける</h2>
+  <p class="sec-lead reveal">Copilot は 1 つの機能ではなく、<b>自律度の異なる道具の集合</b>です。スライダーを動かして、どの場面でどれを使うか確かめてみましょう。</p>
+
+  <div class="slider-wrap reveal">
+    <div class="scale-labels"><span>🧑‍💻 人間が主導</span><span>🤖 AI に委任</span></div>
+    <input type="range" id="autonomy" min="0" max="5" value="0" step="1">
+    <div class="mode-display">
+      <div class="big" id="modeIcon">⌨️</div>
+      <div>
+        <h3 id="modeTitle"></h3>
+        <div id="modeTags"></div>
+        <ul id="modeList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout reveal"><b>💡 鉄則：</b>自律度が上がるほど「事前の指示（コンテキスト）」と「事後の検証（テスト・レビュー）」の重要度が上がります。AI に任せる量と、仕組みで守る量はセットで増やしましょう。</div>
+</section>
+
+<!-- 2. CYCLE -->
+<section id="cycle">
+  <div class="sec-num reveal">CHAPTER 02</div>
+  <h2 class="reveal">AI 開発は「Plan → Build → Verify → Observe」で回す</h2>
+  <p class="sec-lead reveal">GitHub が提唱する<b>エージェンティック・エンジニアリング</b>の考え方。コードを書くのが速くなった分、ボトルネックは「計画」と「レビュー」に移ります。各ノードをクリック！</p>
+
+  <div class="cycle reveal">
+    <svg viewBox="0 0 400 400">
+      <defs><linearGradient id="grad"><stop offset="0" stop-color="#a371f7"/><stop offset="1" stop-color="#2f81f7"/></linearGradient></defs>
+      <circle class="ring" cx="200" cy="200" r="150"/>
+      <circle class="orbit" cx="200" cy="200" r="180"/>
+    </svg>
+    <div class="center"><div class="you">🧑‍💻</div><small style="color:var(--muted)">あなたは<br><b style="color:var(--fg)">判断と承認</b>に集中</small></div>
+    <div class="node on" data-k="0" style="top:12%;left:50%"><b>📝 Plan</b><small>計画・要件</small></div>
+    <div class="node" data-k="1" style="top:50%;left:88%"><b>🛠 Build</b><small>実装</small></div>
+    <div class="node" data-k="2" style="top:88%;left:50%"><b>✅ Verify</b><small>検証・レビュー</small></div>
+    <div class="node" data-k="3" style="top:50%;left:12%"><b>🔭 Observe</b><small>運用・学習</small></div>
+  </div>
+  <div class="cycle-detail">
+    <div class="card show"><h3>📝 Plan ― AI もチームも同じ前提に立つ</h3><p>・<b>Plan モード</b>で複数の方針を比較し、実装計画をレビュー・承認してから着手する<br>・合意した要件を Copilot に<b>受け入れ条件付きの Issue</b> として起票させ、独立したタスクに分割<br>・ラベル付けや難易度見積りなど定型トリアージは自動化し、簡単なタスクはそのまま Copilot にアサイン</p></div>
+    <div class="card"><h3>🛠 Build ― 複数タスクを並列で進める</h3><p>・クラウドエージェントはサンドボックスで動くので、PC を閉じても作業が続く<br>・セッションごとに独立したワークツリーを使い、実装とドキュメント更新が混ざらないようにする<br>・リポジトリ指示・メモリで「チームのやり方」を毎回説明しなくて済むようにする<br>・タスクの難易度に合わせてモデルと推論の深さを選ぶ</p></div>
+    <div class="card"><h3>✅ Verify ― 人間の注意を「本当に大事な所」に使う</h3><p>・巨大な PR ではなく<b>小さく積み重ねた（stacked）PR</b> にする<br>・Copilot code review / コード品質チェック / セキュリティスキャンで定型指摘を先に潰す<br>・失敗した CI、レビューコメント、コンフリクトへの対応もエージェントに任せられる<br>・レビュアーは「意図どおりか」「何が壊れうるか」に集中</p></div>
+    <div class="card"><h3>🔭 Observe ― リリース後の学びを次に活かす</h3><p>・監視ツールや業務データをコネクタ/MCP でつなぎ、影響範囲の調査を手伝わせる<br>・発見を<b>証拠と回帰テスト要件付きの Issue</b> に落とす<br>・学びをメモリ・スキル・レビュー指針に反映し、次のサイクルの精度を上げる</p></div>
+  </div>
+</section>
+
+<!-- 3. PROMPT -->
+<section id="prompt">
+  <div class="sec-num reveal">CHAPTER 03</div>
+  <h2 class="reveal">プロンプト術：公式の 5 原則 ＋ α</h2>
+  <p class="sec-lead reveal">GitHub 公式「Prompt engineering for Copilot Chat」の原則を、悪い例 / 良い例で比較します。</p>
+
+  <div class="principle-tabs reveal" id="ptabs">
+    <button class="ptab on" data-p="0">① 全体 → 詳細</button>
+    <button class="ptab" data-p="1">② 例を示す</button>
+    <button class="ptab" data-p="2">③ 分割する</button>
+    <button class="ptab" data-p="3">④ 曖昧さを消す</button>
+    <button class="ptab" data-p="4">⑤ 関連コードを示す</button>
+    <button class="ptab" data-p="5">＋ 完了条件</button>
+    <button class="ptab" data-p="6">＋ 先に質問させる</button>
+  </div>
+
+  <div class="reveal">
+  <div class="ppanel on"><p>まず目的・シナリオを大まかに伝え、そのあと具体的な要件を箇条書きにします。</p>
+    <div class="compare"><div class="bad"><h4>✗ Before</h4><pre>ログイン作って</pre></div>
+    <div class="good"><h4>✓ After</h4><pre>Next.js アプリにメール+パスワードのログイン機能を追加したい。
+
+要件:
+- 既存の lib/auth.ts のセッション管理を使う
+- バリデーションは zod
+- 失敗時はフォーム下にエラー表示
+- 単体テストを tests/auth/ に追加</pre></div></div></div>
+
+  <div class="ppanel"><p>入力例・期待する出力・単体テストを示すと、解釈のブレが一気に減ります。</p>
+    <div class="compare"><div class="bad"><h4>✗ Before</h4><pre>文字列から日付を抜き出す関数を書いて</pre></div>
+    <div class="good"><h4>✓ After</h4><pre>文字列中の日付をすべて抽出して配列で返す関数を書いて。
+形式: 05/02/24, 5/2/2024, 05-02-24 など
+
+例:
+findDates("歯医者は11/14/2023、読書会は12-1-23")
+→ ["11/14/2023", "12-1-23"]</pre></div></div></div>
+
+  <div class="ppanel"><p>大きく複雑な依頼は、小さく検証可能なステップに分けて順に頼みます。</p>
+    <div class="compare"><div class="bad"><h4>✗ Before</h4><pre>ワードサーチパズルのゲームを全部作って</pre></div>
+    <div class="good"><h4>✓ After</h4><pre>1. 10x10 の文字グリッドを生成する関数
+2. 単語リストから全単語を探す関数
+3. 全単語が最低 1 回は含まれるグリッド生成
+4. 盤面と単語の位置を表示する UI
+→ 1 つずつ実装・テストしてから次へ</pre></div></div></div>
+
+  <div class="ppanel"><p>「これ」「あれ」は禁止。何を指すかを明示し、未知のライブラリは用途も説明します。</p>
+    <div class="compare"><div class="bad"><h4>✗ Before</h4><pre>これ何してるの？直して</pre></div>
+    <div class="good"><h4>✓ After</h4><pre>src/billing/calc.ts の applyDiscount 関数は何をしていますか？
+小数点の丸めで 1 円ずれるバグがあるので、
+四捨五入ではなく切り捨てになるよう修正してください。</pre></div></div></div>
+
+  <div class="ppanel"><p>関連ファイルを開く / <code>#file</code>・<code>#codebase</code>・<code>@workspace</code> 等で添付し、無関係なファイルは閉じます。会話がズレたら新しいスレッドを始めましょう。</p>
+    <div class="compare"><div class="bad"><h4>✗ Before</h4><pre>（無関係なタブを20個開いたまま）
+API のエラー処理を統一して</pre></div>
+    <div class="good"><h4>✓ After</h4><pre>#file:src/api/client.ts #file:src/api/errors.ts
+この 2 ファイルのパターンに合わせて、
+src/api/orders.ts のエラー処理を統一して。</pre></div></div></div>
+
+  <div class="ppanel"><p>エージェントには「どうなったら完了か」と「どう検証するか」を渡します。自分で検証できるエージェントほど良い成果を出します。</p>
+    <div class="compare"><div class="bad"><h4>✗ Before</h4><pre>パフォーマンス改善して</pre></div>
+    <div class="good"><h4>✓ After</h4><pre>/search の p95 を 300ms 以下にしたい。
+完了条件:
+- npm run bench:search の結果を before/after で提示
+- 既存テスト npm test がすべて通る
+- 公開 API のシグネチャは変えない</pre></div></div></div>
+
+  <div class="ppanel"><p>要件が曖昧なときは、いきなり書かせず「質問 → 計画 → 実装」の順にします（Plan モードとの相性◎）。</p>
+    <div class="compare"><div class="bad"><h4>✗ Before</h4><pre>通知機能いい感じに作って</pre></div>
+    <div class="good"><h4>✓ After</h4><pre>通知機能を追加したい。
+まだコードは書かないで。
+1. 不明点を最大5つ質問して
+2. 回答後、実装計画を変更ファイル一覧つきで出して
+3. 私が承認したら実装開始</pre></div></div></div>
+  </div>
+</section>
+
+<!-- 4. CONTEXT -->
+<section id="context">
+  <div class="sec-num reveal">CHAPTER 04</div>
+  <h2 class="reveal">コンテキスト設計：Copilot に「チームの常識」を教える</h2>
+  <p class="sec-lead reveal">毎回プロンプトで説明するのではなく、<b>リポジトリにファイルとして置く</b>のが現代の定石。レイヤーをクリックすると中身の例が開きます。</p>
+
+  <div class="grid g2">
+  <div class="stack reveal">
+    <div class="layer" style="--c:#2f81f7"><div class="em">📘</div><div><div class="path">.github/copilot-instructions.md</div><b>リポジトリ全体の指示</b><div class="desc">全チャット・エージェント・コードレビューに自動適用</div></div><div class="chev">▶</div>
+      <div class="layer-body"><pre><span class="c-h"># プロジェクト概要</span>
+TypeScript + Next.js の EC サイト。
+
+<span class="c-h">## 開発フロー</span>
+- Build: <span class="c-s">`pnpm build`</span>
+- Test:  <span class="c-s">`pnpm test`</span>
+- コミット前に <span class="c-s">`pnpm lint --fix`</span>
+
+<span class="c-h">## 構成</span>
+- <span class="c-s">`app/`</span>: ルーティング
+- <span class="c-s">`lib/`</span>: ドメインロジック（UI 依存禁止）
+
+<span class="c-h">## 規約</span>
+1. 既存の構造とパターンに合わせる
+2. 新機能には単体テストを書く
+3. 無関係な箇所はリファクタしない</pre><p>✔ ビルド・テスト手順、ディレクトリ構成、規約を書くのが王道。Copilot に「このリポジトリ用の copilot-instructions.md を作って」と生成させるのも可。</p></div></div>
+
+    <div class="layer" style="--c:#3fb950"><div class="em">🎯</div><div><div class="path">.github/instructions/*.instructions.md</div><b>パス別の指示</b><div class="desc">applyTo のグロブに一致するファイルだけに適用</div></div><div class="chev">▶</div>
+      <div class="layer-body"><pre><span class="c-k">---</span>
+applyTo: <span class="c-s">"**/tests/*.spec.ts"</span>
+<span class="c-k">---</span>
+<span class="c-h">## Playwright テスト規約</span>
+- getByRole / getByTestId を優先し CSS セレクタは避ける
+- 各テストは独立させ、他テストの状態に依存しない
+- setTimeout は使わず自動待機に任せる</pre></div></div>
+
+    <div class="layer" style="--c:#d29922"><div class="em">🤝</div><div><div class="path">AGENTS.md / CLAUDE.md / GEMINI.md</div><b>エージェント共通の指示</b><div class="desc">複数の AI ツールで共有できる形式。階層に置ける</div></div><div class="chev">▶</div>
+      <div class="layer-body"><p>Copilot のクラウドエージェントは <code>**/AGENTS.md</code> や <code>/CLAUDE.md</code> も読みます。チームで複数の AI ツールを併用するなら、共通部分は AGENTS.md に寄せると二重管理を避けられます。</p></div></div>
+
+    <div class="layer" style="--c:#db61a2"><div class="em">⚡</div><div><div class="path">.github/prompts/*.prompt.md</div><b>プロンプトファイル（再利用テンプレ）</b><div class="desc">チャットで <code>/名前</code> と打って呼び出す定型ワークフロー</div></div><div class="chev">▶</div>
+      <div class="layer-body"><pre><span class="c-k">---</span>
+description: <span class="c-s">"新しい React コンポーネントを雛形から作る"</span>
+agent: <span class="c-s">agent</span>
+<span class="c-k">---</span>
+${input:name} コンポーネントを作成してください。
+- [規約](../instructions/react.instructions.md) に従う
+- Storybook のストーリーとテストも作る</pre><p>✔ 指示ファイルへの Markdown リンクで重複を避けるのがコツ。</p></div></div>
+
+    <div class="layer" style="--c:#a371f7"><div class="em">🧩</div><div><div class="path">.github/skills/&lt;name&gt;/SKILL.md</div><b>エージェントスキル</b><div class="desc">必要なときだけ読み込まれる「手順書＋スクリプト」</div></div><div class="chev">▶</div>
+      <div class="layer-body"><pre><span class="c-k">---</span>
+name: <span class="c-s">image-convert</span>
+description: <span class="c-s">SVG を PNG に変換する。画像の変換を頼まれたら使う</span>
+<span class="c-k">---</span>
+1. convert-svg-to-png.sh を第1引数に SVG パスを渡して実行
+2. 出力先は assets/png/</pre><p>✔ 起動時は name と description だけが読まれ、関連時に本文、さらに必要時に同梱ファイルが読まれる（段階的ロード）。だから <b>description に「いつ使うか」を明記</b>するのが重要。<code>gh skill search / preview</code> で公開スキルも探せます。</p></div></div>
+
+    <div class="layer" style="--c:#f85149"><div class="em">🕵️</div><div><div class="path">.github/agents/*.agent.md</div><b>カスタムエージェント</b><div class="desc">専門知識とツール構成を持つ「専任担当」</div></div><div class="chev">▶</div>
+      <div class="layer-body"><pre><span class="c-k">---</span>
+name: <span class="c-s">bug-fixer</span>
+description: <span class="c-s">バグを再現テストから修正する専任エージェント</span>
+<span class="c-k">---</span>
+1. まず失敗するテストを書いてバグを再現する
+2. 最小限の修正でテストを通す
+3. プロジェクトのテスト規約とコーディング規約に必ず従う</pre><p>✔ 繰り返し発生する、専門性が必要なワークフロー向け。Issue アサイン時にも選べます。</p></div></div>
+
+    <div class="layer" style="--c:#8b949e"><div class="em">🔌</div><div><div class="path">MCP サーバー / コネクタ</div><b>外部ツール連携</b><div class="desc">DB・監視・ドキュメント・ブラウザ等にアクセスさせる</div></div><div class="chev">▶</div>
+      <div class="layer-body"><p>Playwright でブラウザ確認、公式ドキュメント検索、Issue トラッカー参照など、エージェントが「自分で確かめる」手段を増やします。権限は最小限に絞りましょう。</p></div></div>
+  </div>
+
+  <div class="reveal d2">
+    <h3 style="margin-bottom:10px">📁 典型的な配置</h3>
+    <div class="tree" id="tree">
+      <div><span class="dir">my-repo/</span></div>
+      <div>├─ <span class="dir">.github/</span></div>
+      <div>│  ├─ <span class="f">copilot-instructions.md</span> <span class="n">← 全体ルール</span></div>
+      <div>│  ├─ <span class="dir">instructions/</span></div>
+      <div>│  │  ├─ <span class="f">react.instructions.md</span></div>
+      <div>│  │  └─ <span class="f">tests.instructions.md</span></div>
+      <div>│  ├─ <span class="dir">prompts/</span></div>
+      <div>│  │  └─ <span class="f">new-component.prompt.md</span> <span class="n">← /new-component</span></div>
+      <div>│  ├─ <span class="dir">skills/</span></div>
+      <div>│  │  └─ <span class="dir">release-notes/</span><span class="f">SKILL.md</span></div>
+      <div>│  └─ <span class="dir">agents/</span></div>
+      <div>│     └─ <span class="f">bug-fixer.agent.md</span></div>
+      <div>├─ <span class="f">AGENTS.md</span> <span class="n">← 他AIツールと共有</span></div>
+      <div>└─ <span class="dir">src/</span> …</div>
+    </div>
+    <div class="callout"><b>使い分けの目安</b><br>
+      🔁 <b>常に守らせたい</b> → instructions<br>
+      🎯 <b>特定ファイルだけ</b> → *.instructions.md（applyTo）<br>
+      ⚡ <b>人が明示的に呼ぶ定型作業</b> → prompt ファイル<br>
+      🧩 <b>AI が必要時に自分で使う手順</b> → skill<br>
+      🕵️ <b>役割ごと切り替えたい</b> → custom agent<br>
+      🔌 <b>外の世界を見せたい</b> → MCP</div>
+    <div class="callout" style="border-color:var(--orange);background:rgba(210,153,34,.08)"><b style="color:var(--orange)">⚠ 指示は短く具体的に</b><br>コンテキストは有限です。長い一般論（「良いコードを書け」）より、<b>実行可能なコマンド</b>と<b>このリポジトリ固有の決まり</b>を優先して書きましょう。</div>
+  </div>
+  </div>
+</section>
+
+<!-- 5. DELEGATE -->
+<section id="delegate">
+  <div class="sec-num reveal">CHAPTER 05</div>
+  <h2 class="reveal">どのタスクを AI に任せる？ ― 仕分けミニゲーム</h2>
+  <p class="sec-lead reveal">公式ベストプラクティスに基づく分類です。チップを左右の箱にドラッグ（またはタップで選択→箱をタップ）してみましょう。</p>
+
+  <div class="reveal">
+    <div class="pool" id="pool"></div>
+    <div class="sort-game">
+      <div class="bin" data-bin="ai"><h4>🤖 Copilot に任せやすい</h4><div class="drop"></div></div>
+      <div class="bin" data-bin="human"><h4>🧑‍💻 自分で主導すべき</h4><div class="drop"></div></div>
+    </div>
+    <p class="score" id="score" style="margin-top:12px">0 / 10 正解</p>
+    <div style="text-align:center;margin-top:10px"><button class="btn ghost" id="resetGame">↺ リセット</button></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:30px">
+    <div class="card reveal"><div class="icon">🤖</div><h3>任せやすいタスク</h3><p>バグ修正 / UI の調整 / テストカバレッジ向上 / ドキュメント更新 / アクセシビリティ改善 / 技術的負債の解消 など、<b>範囲が明確で検証しやすいもの</b>。最初は小さく始め、感覚をつかんでから広げます。</p></div>
+    <div class="card reveal d1"><div class="icon">🧑‍💻</div><h3>人が主導すべきタスク</h3><p>広範囲・複数リポジトリにまたがる設計変更 / 深いドメイン知識や重要な業務ロジック / 本番障害・インシデント対応 / 認証・個人情報・セキュリティ / 要件が曖昧なもの / <b>自分が学びたいもの</b>。※ AI を「相棒」として使うのは OK。</p></div>
+  </div>
+</section>
+
+<!-- 6. ISSUE -->
+<section id="issue">
+  <div class="sec-num reveal">CHAPTER 06</div>
+  <h2 class="reveal">Issue は「プロンプト」として書く</h2>
+  <p class="sec-lead reveal">クラウドエージェントに Issue をアサインするとき、その本文がそのままプロンプトになります。良い Issue の 4 要素：</p>
+  <div class="issue reveal">
+    <div class="head"><span class="dot"></span><b>注文一覧の CSV エクスポートで日付が UTC のまま出力される</b> <span class="tag t-purple" style="margin-left:auto">assignee: Copilot</span></div>
+    <div class="bodyx">
+      <div class="anno a1" data-note="① 何が問題か"><b>背景:</b> 管理画面の「CSV エクスポート」で <code>created_at</code> が UTC で出力され、JST を期待する経理チームが混乱している。</div>
+      <div class="anno a2" data-note="② 受け入れ条件"><b>完了条件:</b><br>- CSV の日付が Asia/Tokyo（<code>YYYY-MM-DD HH:mm</code>）になる<br>- 画面表示側の挙動は変えない<br>- <code>exportOrders</code> に単体テストを追加し <code>pnpm test</code> が通る</div>
+      <div class="anno a3" data-note="③ どこを触るか"><b>関連箇所:</b> <code>src/admin/export/orders.ts</code>、日付ユーティリティは <code>lib/date.ts</code> の <code>formatJst</code> を再利用すること。</div>
+      <div class="anno a4" data-note="④ やらないこと"><b>スコープ外:</b> 他のエクスポート（顧客・商品）は今回は変更しない。</div>
+    </div>
+  </div>
+  <p class="reveal" style="color:var(--muted);margin-top:14px;font-size:.9em">💡 エージェントはセマンティック検索で関連コードを自力で探せますが、ファイルの手がかりがあると速く・正確になります。</p>
+</section>
+
+<!-- 7. REVIEW -->
+<section id="review">
+  <div class="sec-num reveal">CHAPTER 07</div>
+  <h2 class="reveal">レビューと検証：AI の成果物を「人のPR」と同じ基準で</h2>
+  <p class="sec-lead reveal">Copilot の PR も、人間の PR と同じプロセスでマージ可能な状態にします。スクロールに合わせてフローが進みます。</p>
+  <div class="timeline" id="tl"><div class="fill"></div>
+    <div class="step reveal" data-n="1"><h3>いきなり PR にせず「調査 → 計画 → ブランチで反復」</h3><p>コードベースの理解や方針合意が必要なら、まずリサーチと実装計画を作らせ、ブランチ上で差分を確認・修正してから PR を開く。</p></div>
+    <div class="step reveal" data-n="2"><h3>エージェント自身に検証させる</h3><p>ビルド・テスト・Lint のコマンドを指示ファイルに書いておくと、Copilot が自分の環境で検証でき、マージしやすい PR になりやすい。クラウドエージェントの環境は <code>copilot-setup-steps.yml</code> で事前に依存関係を入れられる。</p></div>
+    <div class="step reveal" data-n="3"><h3>コメントは「Start a review」でまとめて送る</h3><p><code>@copilot</code> へのコメントは送信直後から処理が始まる。複数指摘があるなら単発コメントではなくレビューとして一括送信すると、全体を踏まえて 1 回で直してくれる。（書き込み権限のあるユーザーのコメントのみ反応）</p></div>
+    <div class="step reveal" data-n="4"><h3>小さく、積み重ねる（Stacked PR）</h3><p>「small refactor」なのに 47 ファイル…は最悪のパターン。依存のある作業は小さな PR に分割し、1 つずつレビュー可能にする。</p></div>
+    <div class="step reveal" data-n="5"><h3>定型チェックは機械に、判断は人に</h3><p>Copilot code review、コード品質チェック、コードスキャン／シークレット検出で定型的な指摘を先に潰し、人間は「意図どおりか」「何が壊れうるか」に集中する。</p></div>
+    <div class="step reveal" data-n="6"><h3>最終責任は人間</h3><p>差分は必ず自分で読む。理解できないコードはマージしない。セキュリティ・ライセンス・依存追加は特に注意。</p></div>
+  </div>
+</section>
+
+<!-- 8. TECHNIQUES -->
+<section id="techniques">
+  <div class="sec-num reveal">CHAPTER 08</div>
+  <h2 class="reveal">現場で使われている実践テクニック</h2>
+  <p class="sec-lead reveal">公式ドキュメント・GitHub Blog・OSS リポジトリ（microsoft/skills、github/spec-kit など）で見られる手法を集めました。</p>
+  <div class="grid g3">
+    <div class="card reveal"><div class="icon">📐</div><h3>仕様駆動開発（SDD）</h3><p><b>GitHub Spec Kit</b> を使い「仕様 → 計画 → タスク → 実装」の各段階を Markdown 成果物として残す。場当たりのプロンプトではなく構造化されたコンテキストをエージェントに渡せる。</p><span class="tag t-purple">spec-kit</span></div>
+    <div class="card reveal d1"><div class="icon">🧪</div><h3>テストファースト</h3><p>「まず失敗するテストを書いて再現 → 最小修正で通す」をエージェントに強制。正しさの基準が明確になり、暴走を防げる。</p><span class="tag t-green">TDD</span></div>
+    <div class="card reveal d2"><div class="icon">🗺</div><h3>Plan モードで合意してから実装</h3><p>複数案を比較させ、変更ファイル一覧つきの計画を承認してから着手。手戻りが激減する。</p><span class="tag t-blue">Plan</span></div>
+    <div class="card reveal"><div class="icon">🔀</div><h3>並列セッション</h3><p>独立したタスクは別セッション／別ワークツリーで同時進行。待ち時間に別のタスクを進める。依存があるなら stacked PR に。</p><span class="tag t-orange">並列化</span></div>
+    <div class="card reveal d1"><div class="icon">✂️</div><h3>外科的な変更ルール</h3><p>指示ファイルに「隣接コードを勝手に改善しない」「既存スタイルに合わせる」「自分の変更で不要になったものだけ消す」と書く（microsoft/skills の例）。差分が小さくレビューしやすくなる。</p><span class="tag t-purple">instructions</span></div>
+    <div class="card reveal d2"><div class="icon">♻️</div><h3>会話のリセット</h3><p>話がこじれたら、修正を重ねるより<b>新しいスレッドで要点だけ渡し直す</b>方が速い。不要な履歴は精度を下げる。</p><span class="tag t-blue">Chat</span></div>
+    <div class="card reveal"><div class="icon">🧠</div><h3>学びを資産化する</h3><p>同じ指摘を 2 回したら、instructions / skill / レビュー指針に追記する。Copilot Memory も活用し、毎回の説明をなくす。</p><span class="tag t-green">継続改善</span></div>
+    <div class="card reveal d1"><div class="icon">📊</div><h3>スキルを評価（eval）する</h3><p>スキルやプロンプトを「受け入れ条件で採点 → 失敗分析 → 改善」のループで鍛える。感覚ではなく結果で調整。</p><span class="tag t-orange">evals</span></div>
+    <div class="card reveal d2"><div class="icon">🎚</div><h3>モデルと推論の深さを選ぶ</h3><p>軽い作業は速いモデル、設計や難しいデバッグは高推論モデル。品質・コスト・速度のバランスをタスクごとに調整。</p><span class="tag t-purple">モデル選択</span></div>
+    <div class="card reveal"><div class="icon">🔍</div><h3>まず「説明させる」</h3><p>知らないコードは修正前に「この処理の流れを説明して」「影響範囲は？」と聞く。理解してから変更させると事故が減る。</p><span class="tag t-blue">Ask</span></div>
+    <div class="card reveal d1"><div class="icon">🖥</div><h3>CLI / ターミナル連携</h3><p>Copilot CLI でビルド・テスト・git 操作込みのタスクをターミナルから実行。<code>gh</code> と組み合わせて Issue/PR 操作も自動化。</p><span class="tag t-green">CLI</span></div>
+    <div class="card reveal d2"><div class="icon">🛡</div><h3>権限は最小に</h3><p>MCP やツール許可は必要なものだけ。秘密情報はプロンプトやリポジトリに置かない。生成コードの依存追加はライセンスと脆弱性を確認。</p><span class="tag t-orange">セキュリティ</span></div>
+  </div>
+</section>
+
+<!-- 9. ANTI -->
+<section id="anti">
+  <div class="sec-num reveal">CHAPTER 09</div>
+  <h2 class="reveal">よくあるアンチパターン（カードをクリックで解決策）</h2>
+  <div class="grid g3" style="margin-top:24px">
+    <div class="flip reveal"><div class="inner"><div class="face front"><h4>😵 丸投げプロンプト</h4><p>「いい感じにして」「全部作って」で巨大な成果物が返ってきて、レビュー不能に。</p><span class="hint">クリックで裏返す ↻</span></div><div class="face back"><h4>✅ 分割＋完了条件</h4><p>タスクを小さく分け、各ステップに検証方法（テスト・コマンド）を付ける。</p></div></div></div>
+    <div class="flip reveal d1"><div class="inner"><div class="face front"><h4>🙈 差分を読まずにマージ</h4><p>テストが通ったから OK…と思ったら仕様と違う／不要な変更が混入。</p><span class="hint">クリックで裏返す ↻</span></div><div class="face back"><h4>✅ 人のPRと同じ基準</h4><p>全差分を読む。理解できないコードは説明させるか、マージしない。</p></div></div></div>
+    <div class="flip reveal d2"><div class="inner"><div class="face front"><h4>🔁 毎回同じ説明</h4><p>「pnpm を使って」「テストは vitest で」を毎回チャットに書いている。</p><span class="hint">クリックで裏返す ↻</span></div><div class="face back"><h4>✅ 指示ファイル化</h4><p>copilot-instructions.md や *.instructions.md に一度書けば全セッションに効く。</p></div></div></div>
+    <div class="flip reveal"><div class="inner"><div class="face front"><h4>📚 指示ファイルが肥大化</h4><p>一般論を何百行も書いてコンテキストを圧迫し、肝心のルールが埋もれる。</p><span class="hint">クリックで裏返す ↻</span></div><div class="face back"><h4>✅ 階層化と分離</h4><p>全体は短く。ファイル種別ごとは applyTo、手順は skill、定型作業は prompt に分離。</p></div></div></div>
+    <div class="flip reveal d1"><div class="inner"><div class="face front"><h4>🌀 こじれた会話を延々修正</h4><p>修正→別の所が壊れる→修正… の無限ループ。</p><span class="hint">クリックで裏返す ↻</span></div><div class="face back"><h4>✅ リセットして再指示</h4><p>新しいスレッドで、学んだ制約を最初に明記してやり直す。git で戻せる状態を保つ。</p></div></div></div>
+    <div class="flip reveal d2"><div class="inner"><div class="face front"><h4>🎲 曖昧タスクをいきなり実装</h4><p>要件不明のまま作らせ、方向違いの大量コードが生まれる。</p><span class="hint">クリックで裏返す ↻</span></div><div class="face back"><h4>✅ 質問→計画→承認</h4><p>Plan モードで不明点を洗い出し、計画を承認してから実装させる。</p></div></div></div>
+  </div>
+</section>
+
+<!-- 10. CHECKLIST -->
+<section id="checklist">
+  <div class="sec-num reveal">CHAPTER 10</div>
+  <h2 class="reveal">導入チェックリスト</h2>
+  <p class="sec-lead reveal">チェック状態はブラウザに保存されます。チームの導入状況の確認にどうぞ。</p>
+  <div class="check-wrap reveal">
+    <div class="ring-prog">
+      <svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fgc" id="ringFg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg>
+      <div><div class="pct" id="pct">0%</div><small style="color:var(--muted)" id="pctLabel">0 / 0 完了</small></div>
+    </div>
+    <div class="checklist" id="cl">
+      <h4>🏗 土台づくり</h4>
+      <label><input type="checkbox"><span><code>.github/copilot-instructions.md</code> にビルド・テスト・構成・規約を書いた</span></label>
+      <label><input type="checkbox"><span>テスト・Lint がローカルとエージェント環境の両方で 1 コマンドで動く</span></label>
+      <label><input type="checkbox"><span>主要なファイル種別に <code>*.instructions.md</code>（applyTo）を用意した</span></label>
+      <label><input type="checkbox"><span>CI（テスト・Lint・セキュリティスキャン）が PR で必ず走る</span></label>
+      <h4>✍️ 日々の使い方</h4>
+      <label><input type="checkbox"><span>依頼には「目的・要件・例・完了条件」を含めている</span></label>
+      <label><input type="checkbox"><span>大きな作業は Plan モード／計画承認から始めている</span></label>
+      <label><input type="checkbox"><span>Issue を「プロンプト」として書いている（受け入れ条件・関連ファイル・スコープ外）</span></label>
+      <label><input type="checkbox"><span>会話がこじれたら新しいスレッドでやり直している</span></label>
+      <h4>✅ 品質と安全</h4>
+      <label><input type="checkbox"><span>AI の PR も人と同じ基準で全差分をレビューしている</span></label>
+      <label><input type="checkbox"><span>PR は小さく保ち、依存のある作業は stacked PR にしている</span></label>
+      <label><input type="checkbox"><span>PR コメントは「Start a review」でまとめて送っている</span></label>
+      <label><input type="checkbox"><span>MCP・ツール権限は最小限、秘密情報はプロンプトに入れない</span></label>
+      <h4>🚀 発展</h4>
+      <label><input type="checkbox"><span>定型作業を prompt ファイル化した</span></label>
+      <label><input type="checkbox"><span>繰り返す手順をスキル（SKILL.md）化した</span></label>
+      <label><input type="checkbox"><span>専門タスク用のカスタムエージェントを作った</span></label>
+      <label><input type="checkbox"><span>同じ指摘を 2 回したら指示/スキルに反映する運用にしている</span></label>
+    </div>
+    <div style="margin-top:14px;text-align:right"><button class="btn ghost" id="clReset">チェックをリセット</button></div>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="sec-num reveal">REFERENCES</div>
+  <h2 class="reveal">出典・さらに学ぶ</h2>
+  <ul class="src reveal" style="margin-left:20px">
+    <li><a href="https://docs.github.com/en/copilot/tutorials/cloud-agent/get-the-best-results" target="_blank" rel="noopener">GitHub Docs – Best practices for using GitHub Copilot to work on tasks</a></li>
+    <li><a href="https://docs.github.com/en/copilot/concepts/prompting/prompt-engineering" target="_blank" rel="noopener">GitHub Docs – Prompt engineering for GitHub Copilot Chat</a></li>
+    <li><a href="https://docs.github.com/copilot/how-tos/use-copilot-agents/coding-agent/create-skills" target="_blank" rel="noopener">GitHub Docs – Adding agent skills for GitHub Copilot</a></li>
+    <li><a href="https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/customize-copilot-overview" target="_blank" rel="noopener">GitHub Docs – Customize Copilot for your project</a></li>
+    <li><a href="https://github.blog/ai-and-ml/github-copilot/beyond-code-generation-a-developers-guide-to-agentic-engineering/" target="_blank" rel="noopener">GitHub Blog – Beyond code generation: A developer's guide to agentic engineering (2026/11)</a></li>
+    <li><a href="https://copilot-academy.github.io/workshops/copilot-customization/copilot_customization_handbook" target="_blank" rel="noopener">Copilot Academy – GitHub Copilot Customization Handbook</a></li>
+    <li><a href="https://github.github.com/spec-kit/" target="_blank" rel="noopener">GitHub Spec Kit（仕様駆動開発ツールキット）</a></li>
+    <li><a href="https://github.com/microsoft/skills" target="_blank" rel="noopener">microsoft/skills – スキル・カスタムエージェント・指示ファイルの実例集</a></li>
+  </ul>
+  <p class="reveal" style="color:var(--muted);font-size:.85em;margin-top:16px">※ 機能名・UI は頻繁に更新されます。最新情報は公式ドキュメントを確認してください（2026年12月時点の情報で作成）。</p>
+</section>
+
+<footer>GitHub Copilot AI 開発ガイド ・ single-file HTML ・ 外部依存なし（オフラインで閲覧可）</footer>
+<button id="toTop" title="トップへ">↑</button>
+
+<script>
+/* ---------- particle background ---------- */
+(() => {
+  const c = document.getElementById('bg'), x = c.getContext('2d');
+  let W, H, P = [];
+  const rs = () => { W = c.width = c.offsetWidth; H = c.height = c.offsetHeight; };
+  rs(); addEventListener('resize', rs);
+  for (let i = 0; i < 70; i++) P.push({x: Math.random()*W, y: Math.random()*H, vx: (Math.random()-.5)*.4, vy: (Math.random()-.5)*.4});
+  (function loop(){
+    x.clearRect(0,0,W,H);
+    P.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x<0||p.x>W) p.vx*=-1; if (p.y<0||p.y>H) p.vy*=-1;
+      x.fillStyle='rgba(163,113,247,.7)'; x.beginPath(); x.arc(p.x,p.y,1.6,0,7); x.fill();
+    });
+    for (let i=0;i<P.length;i++) for (let j=i+1;j<P.length;j++){
+      const d = Math.hypot(P[i].x-P[j].x, P[i].y-P[j].y);
+      if (d<120){ x.strokeStyle=`rgba(47,129,247,${(1-d/120)*.25})`; x.beginPath(); x.moveTo(P[i].x,P[i].y); x.lineTo(P[j].x,P[j].y); x.stroke(); }
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* ---------- typing demo ---------- */
+(() => {
+  const el = document.getElementById('typing');
+  const script = [
+    ['$ ', 'var(--green)'], ['copilot', 'var(--fg)'], [' "注文CSVの日付をJSTにして。テストも追加して"\n', 'var(--accent2)'],
+    ['● 計画を作成しています…\n', 'var(--muted)'],
+    ['  1. src/admin/export/orders.ts を調査\n  2. lib/date.ts の formatJst を再利用\n  3. 単体テストを追加\n', 'var(--fg)'],
+    ['● pnpm test を実行… ', 'var(--muted)'], ['✓ 42 passed\n', 'var(--green)'],
+    ['● 差分のレビューをお願いします 🎉', 'var(--accent)']
+  ];
+  let i = 0, j = 0, span;
+  const cur = document.createElement('span'); cur.className = 'cursor';
+  function tick(){
+    if (i >= script.length){ setTimeout(()=>{ el.innerHTML=''; i=0; j=0; tick(); }, 4000); return; }
+    if (j === 0){ span = document.createElement('span'); span.style.color = script[i][1]; el.appendChild(span); }
+    span.textContent += script[i][0][j++];
+    el.appendChild(cur);
+    if (j >= script[i][0].length){ i++; j = 0; setTimeout(tick, 350); }
+    else setTimeout(tick, i===0||i===2 ? 45 : 18);
+  }
+  tick();
+})();
+
+/* ---------- autonomy slider ---------- */
+(() => {
+  const modes = [
+    {i:'⌨️', t:'コード補完（インライン提案）', tags:['エディタ','即時'], l:['書きながら次の行・関数を提案。Tab で採用','コメントや関数名で意図を先に書くと精度UP','次の編集位置を予測する Next Edit Suggestions も']},
+    {i:'💬', t:'Chat（Ask）', tags:['質問','理解'], l:['コードの説明、エラー原因、設計相談','#file や選択範囲でコンテキストを渡す','変更はせず「理解」に使うのが基本']},
+    {i:'🗺', t:'Plan モード', tags:['計画','合意'], l:['実装前に方針・変更ファイル・リスクを整理','不明点を質問させてから計画を確定','承認後にエージェントへハンドオフ']},
+    {i:'🛠', t:'Agent モード（IDE / CLI）', tags:['ローカル','複数ファイル'], l:['複数ファイルの編集・コマンド実行・テストまで自律的に','あなたの手元で、対話しながら進める','ターミナル派は Copilot CLI']},
+    {i:'☁️', t:'クラウドエージェント（Issue アサイン）', tags:['非同期','PR作成'], l:['Issue をアサインするとサンドボックスで作業し PR を作る','PC を閉じても進む。並列で複数タスク','PR コメントで @copilot に修正依頼']},
+    {i:'🔁', t:'自動化（code review / Agent Merge / ワークフロー）', tags:['CI連携','継続運用'], l:['PR に自動レビュー、CI失敗やコンフリクトの自動対応','Issue のラベル付け・トリアージを自動化','人は承認とルール設計に集中']}
+  ];
+  const r = document.getElementById('autonomy');
+  const render = () => {
+    const m = modes[r.value]; const ic = document.getElementById('modeIcon');
+    ic.textContent = m.i; ic.classList.remove('pop'); void ic.offsetWidth; ic.classList.add('pop');
+    document.getElementById('modeTitle').textContent = m.t;
+    document.getElementById('modeTags').innerHTML = m.tags.map((t,k)=>`<span class="tag ${k?'t-blue':'t-purple'}">${t}</span>`).join('');
+    document.getElementById('modeList').innerHTML = m.l.map(s=>`<li>${s}</li>`).join('');
+  };
+  r.addEventListener('input', render); render();
+})();
+
+/* ---------- cycle nodes ---------- */
+(() => {
+  const nodes = document.querySelectorAll('.node'), cards = document.querySelectorAll('.cycle-detail .card');
+  let auto = 0, user = false;
+  const sel = k => { nodes.forEach(n=>n.classList.toggle('on', +n.dataset.k===k)); cards.forEach((c,i)=>c.classList.toggle('show', i===k)); };
+  nodes.forEach(n => n.addEventListener('click', () => { user = true; sel(+n.dataset.k); }));
+  setInterval(() => { if (!user){ auto = (auto+1)%4; sel(auto); } }, 4500);
+})();
+
+/* ---------- prompt tabs ---------- */
+(() => {
+  const tabs = document.querySelectorAll('.ptab'), panels = document.querySelectorAll('.ppanel');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x=>x.classList.remove('on')); t.classList.add('on');
+    panels.forEach((p,i)=>p.classList.toggle('on', i===+t.dataset.p));
+  }));
+})();
+
+/* ---------- layers accordion ---------- */
+document.querySelectorAll('.layer').forEach(l => l.addEventListener('click', e => {
+  if (e.target.closest('pre')) return;
+  l.classList.toggle('open');
+}));
+
+/* ---------- sort game ---------- */
+(() => {
+  const items = [
+    ['UIのボタン配置の調整','ai'],['テストカバレッジの向上','ai'],['ドキュメントの更新','ai'],['再現手順が明確なバグ修正','ai'],['アクセシビリティ改善','ai'],
+    ['本番障害のインシデント対応','human'],['認証・個人情報まわりの設計','human'],['要件がまだ曖昧な新機能','human'],['複数リポジトリにまたがる大規模リファクタ','human'],['自分が深く学びたい領域','human']
+  ];
+  const pool = document.getElementById('pool'), score = document.getElementById('score');
+  let picked = null;
+  function build(){
+    pool.innerHTML=''; document.querySelectorAll('.bin .drop').forEach(d=>d.innerHTML='');
+    items.slice().sort(()=>Math.random()-.5).forEach(([txt,ans]) => {
+      const c = document.createElement('div'); c.className='chip'; c.textContent=txt; c.draggable=true; c.dataset.ans=ans;
+      c.addEventListener('dragstart', e => { picked=c; e.dataTransfer.setData('text','x'); });
+      c.addEventListener('click', () => { document.querySelectorAll('.chip').forEach(x=>x.style.outline=''); picked=c; c.style.outline='2px solid var(--accent)'; });
+      pool.appendChild(c);
+    });
+    upd();
+  }
+  function place(bin){
+    if (!picked || picked.classList.contains('ok')) return;
+    const ok = picked.dataset.ans === bin.dataset.bin;
+    picked.style.outline='';
+    if (ok){ picked.classList.add('ok'); picked.draggable=false; bin.querySelector('.drop').appendChild(picked); }
+    else { const p=picked; p.classList.remove('ng'); void p.offsetWidth; p.classList.add('ng'); setTimeout(()=>p.classList.remove('ng'),500); }
+    picked=null; upd();
+  }
+  function upd(){
+    const n = document.querySelectorAll('.chip.ok').length;
+    score.textContent = n===10 ? '🎉 全問正解！任せ方の感覚はバッチリです' : `${n} / 10 正解`;
+  }
+  document.querySelectorAll('.bin').forEach(b => {
+    b.addEventListener('dragover', e=>{e.preventDefault(); b.classList.add('over');});
+    b.addEventListener('dragleave', ()=>b.classList.remove('over'));
+    b.addEventListener('drop', e=>{e.preventDefault(); b.classList.remove('over'); place(b);});
+    b.addEventListener('click', ()=>place(b));
+  });
+  document.getElementById('resetGame').addEventListener('click', build);
+  build();
+})();
+
+/* ---------- flip cards ---------- */
+document.querySelectorAll('.flip').forEach(f => f.addEventListener('click', () => f.classList.toggle('on')));
+
+/* ---------- checklist ---------- */
+(() => {
+  const KEY='copilot-guide-checklist', boxes=[...document.querySelectorAll('#cl input')];
+  let saved=[]; try{ saved=JSON.parse(localStorage.getItem(KEY))||[]; }catch(e){}
+  boxes.forEach((b,i)=>{ b.checked=!!saved[i]; b.addEventListener('change',upd); });
+  function upd(){
+    const n=boxes.filter(b=>b.checked).length, p=Math.round(n/boxes.length*100);
+    document.getElementById('pct').textContent=p+'%';
+    document.getElementById('pctLabel').textContent=`${n} / ${boxes.length} 完了`;
+    document.getElementById('ringFg').style.strokeDashoffset = 263.9*(1-n/boxes.length);
+    try{ localStorage.setItem(KEY, JSON.stringify(boxes.map(b=>b.checked))); }catch(e){}
+  }
+  document.getElementById('clReset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);upd();});
+  upd();
+})();
+
+/* ---------- scroll: reveal / progress / nav / timeline ---------- */
+(() => {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }), {threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  const tree = document.getElementById('tree');
+  [...tree.children].forEach((d,i)=>d.style.transitionDelay=(i*.07)+'s');
+  new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) tree.classList.add('in'); }),{threshold:.3}).observe(tree);
+
+  const prog=document.getElementById('progress'), top=document.getElementById('toTop');
+  const links=[...document.querySelectorAll('nav a')], secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+  const tl=document.getElementById('tl'), fill=tl.querySelector('.fill');
+  function onScroll(){
+    const h=document.documentElement, y=h.scrollTop;
+    prog.style.width=(y/(h.scrollHeight-h.clientHeight)*100)+'%';
+    top.classList.toggle('show', y>600);
+    let cur=0; secs.forEach((s,i)=>{ if(s.getBoundingClientRect().top<innerHeight*.4) cur=i; });
+    links.forEach((a,i)=>a.classList.toggle('active', i===cur && y>innerHeight*.6));
+    const r=tl.getBoundingClientRect(), p=Math.min(1,Math.max(0,(innerHeight*.7-r.top)/r.height));
+    fill.style.height=(p*100)+'%';
+  }
+  addEventListener('scroll', onScroll, {passive:true}); onScroll();
+  top.addEventListener('click', ()=>scrollTo({top:0,behavior:'smooth'}));
+})();
+</script>
+</body>
+</html>
