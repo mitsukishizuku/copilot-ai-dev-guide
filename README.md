@@ -16,5 +16,14 @@ GitHub Copilot を使った AI 開発のベストプラクティスと実践テ�
 8. 現場で使われている実践テクニック
 9. アンチパターン
 10. 導入チェックリスト
+11. 最近ではこうやっている ― 最新トレンド（定期更新）
 
 外部依存のない 1 ファイルの HTML（`index.html`）です。
+
+## 最新トレンドの定期更新
+
+11 章は GitHub Changelog などの一次情報をもとに定期的に更新しています。
+
+- 調査メモ: [`docs/trends/`](docs/trends/)（例: [2026-12-19](docs/trends/2026-12-19.md)）
+- 更新手順: [`docs/trends/UPDATING.md`](docs/trends/UPDATING.md)
+- 更新は新しいブランチで PR を作成し、レビュー後にマージします。

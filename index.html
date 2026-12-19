@@ -214,6 +214,45 @@ h3{font-size:1.2em;margin:8px 0}
 .src li{margin:6px 0;color:var(--muted);font-size:.9em}
 footer{text-align:center;color:var(--muted);font-size:.8em;padding:60px 20px;border-top:1px solid var(--line);margin-top:60px}
 
+/* trends (定期更新ブロック) */
+.trend-pill{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:6px 16px;border-radius:20px;border:1px solid var(--green);color:var(--green);text-decoration:none;font-size:.85em;background:rgba(63,185,80,.08);transition:.2s}
+.trend-pill:hover{background:rgba(63,185,80,.18);transform:translateY(-2px)}
+.live{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;animation:livePulse 1.6s infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(63,185,80,.7)}70%{box-shadow:0 0 0 9px rgba(63,185,80,0)}100%{box-shadow:0 0 0 0 rgba(63,185,80,0)}}
+.trend-head{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin-bottom:28px;font-size:.88em;color:var(--muted)}
+.trend-head b{color:var(--fg)}
+.flow{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:8px 0 14px}
+.flow::before{content:"";position:absolute;left:4%;right:4%;top:0;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px)}
+.stage{position:relative;z-index:1;text-align:center;background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:12px 8px;cursor:pointer;transition:.35s}
+.stage .em{font-size:1.8em;display:block;line-height:1.3}
+.stage b{display:block;font-size:.85em;line-height:1.4}
+.stage small{color:var(--muted);font-size:.72em;line-height:1.4;display:block}
+.stage.on{border-color:var(--accent);box-shadow:0 0 22px rgba(163,113,247,.35);transform:translateY(-4px)}
+.stage.done{border-color:rgba(63,185,80,.6)}
+.packet{position:absolute;z-index:2;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent),0 0 4px #fff;transform:translate(-50%,-50%);transition:left .9s cubic-bezier(.6,0,.3,1),top .9s cubic-bezier(.6,0,.3,1);pointer-events:none}
+.flow-detail{min-height:84px;background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:14px 18px;color:var(--muted);font-size:.92em}
+.flow-detail b{color:var(--fg)}
+@media(max-width:860px){.flow{grid-template-columns:1fr 1fr 1fr}.flow::before{display:none}}
+@media(max-width:480px){.flow{grid-template-columns:1fr 1fr}}
+.tfilters{display:flex;flex-wrap:wrap;gap:8px;margin:34px 0 18px}
+.trend.hide{display:none}
+.trend-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.trend-meta time{color:var(--muted);font-size:.78em;font-family:Consolas,monospace}
+.trend h3{font-size:1.05em;line-height:1.5}
+.ba{display:grid;gap:6px;margin:10px 0}
+.ba div{font-size:.84em;border-radius:8px;padding:7px 10px;line-height:1.6}
+.ba .was{background:rgba(248,81,73,.06);border:1px dashed rgba(248,81,73,.4);color:var(--muted)}
+.ba .now{background:rgba(63,185,80,.07);border:1px solid rgba(63,185,80,.45);color:var(--fg)}
+.ba b{font-size:.85em;margin-right:6px}
+.ba .was b{color:var(--red)}.ba .now b{color:var(--green)}
+.trend .how{font-size:.86em}
+.trend .srcl{display:inline-block;margin-top:10px;font-size:.78em;text-decoration:none}
+.trend .srcl:hover{text-decoration:underline}
+.trend-log{margin-top:30px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+.trend-log ol{list-style:none;margin-top:6px}
+.trend-log li{color:var(--muted);font-size:.88em;padding:4px 0}
+.trend-log time{color:var(--accent);font-family:Consolas,monospace;margin-right:10px}
+
 #toTop{position:fixed;right:20px;bottom:20px;width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:1.3em;cursor:pointer;opacity:0;transform:scale(.5);transition:.3s;z-index:60}
 #toTop.show{opacity:1;transform:none}
 
@@ -236,6 +275,7 @@ footer{text-align:center;color:var(--muted);font-size:.8em;padding:60px 20px;bor
   <a href="#techniques">⑧ 実践テクニック</a>
   <a href="#anti">⑨ アンチパターン</a>
   <a href="#checklist">⑩ チェックリスト</a>
+  <a href="#trends">⑪ 最新トレンド</a>
 </div></nav>
 
 <!-- HERO -->
@@ -244,6 +284,7 @@ footer{text-align:center;color:var(--muted);font-size:.8em;padding:60px 20px;bor
   <span class="badge">✨ GitHub Copilot ビジュアルガイド 2026</span>
   <h1>Copilot と一緒に<br>「AI 開発」を回すための教科書</h1>
   <p class="lead">プロンプトの書き方から、カスタム指示・エージェント・スキル・レビュー運用まで。<br>公式ドキュメントと現場のテクニックを、動く図解でまとめました。</p>
+  <a class="trend-pill" href="#trends"><span class="live"></span>最新トレンドを見る（<span id="trendsBadge">2026-12-19</span> 更新）</a>
   <div class="terminal">
     <div class="bar"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
     <div class="body" id="typing"></div>
@@ -521,7 +562,7 @@ description: <span class="c-s">バグを再現テストから修正する専任�
     <div class="step reveal" data-n="2"><h3>エージェント自身に検証させる</h3><p>ビルド・テスト・Lint のコマンドを指示ファイルに書いておくと、Copilot が自分の環境で検証でき、マージしやすい PR になりやすい。クラウドエージェントの環境は <code>copilot-setup-steps.yml</code> で事前に依存関係を入れられる。</p></div>
     <div class="step reveal" data-n="3"><h3>コメントは「Start a review」でまとめて送る</h3><p><code>@copilot</code> へのコメントは送信直後から処理が始まる。複数指摘があるなら単発コメントではなくレビューとして一括送信すると、全体を踏まえて 1 回で直してくれる。（書き込み権限のあるユーザーのコメントのみ反応）</p></div>
     <div class="step reveal" data-n="4"><h3>小さく、積み重ねる（Stacked PR）</h3><p>「small refactor」なのに 47 ファイル…は最悪のパターン。依存のある作業は小さな PR に分割し、1 つずつレビュー可能にする。</p></div>
-    <div class="step reveal" data-n="5"><h3>定型チェックは機械に、判断は人に</h3><p>Copilot code review、コード品質チェック、コードスキャン／シークレット検出で定型的な指摘を先に潰し、人間は「意図どおりか」「何が壊れうるか」に集中する。</p></div>
+    <div class="step reveal" data-n="5"><h3>定型チェックは機械に、判断は人に</h3><p>Copilot code review、コード品質チェック、コードスキャン／シークレット検出で定型的な指摘を先に潰し、人間は「意図どおりか」「何が壊れうるか」に集中する。Copilot code review は <b>Adaptive</b> でリスクに応じてレビューの深さを自動選択でき、シークレット・依存の脆弱性もマージ前に指摘してくれる（→ CHAPTER 11）。</p></div>
     <div class="step reveal" data-n="6"><h3>最終責任は人間</h3><p>差分は必ず自分で読む。理解できないコードはマージしない。セキュリティ・ライセンス・依存追加は特に注意。</p></div>
   </div>
 </section>
@@ -539,7 +580,7 @@ description: <span class="c-s">バグを再現テストから修正する専任�
     <div class="card reveal d1"><div class="icon">✂️</div><h3>外科的な変更ルール</h3><p>指示ファイルに「隣接コードを勝手に改善しない」「既存スタイルに合わせる」「自分の変更で不要になったものだけ消す」と書く（microsoft/skills の例）。差分が小さくレビューしやすくなる。</p><span class="tag t-purple">instructions</span></div>
     <div class="card reveal d2"><div class="icon">♻️</div><h3>会話のリセット</h3><p>話がこじれたら、修正を重ねるより<b>新しいスレッドで要点だけ渡し直す</b>方が速い。不要な履歴は精度を下げる。</p><span class="tag t-blue">Chat</span></div>
     <div class="card reveal"><div class="icon">🧠</div><h3>学びを資産化する</h3><p>同じ指摘を 2 回したら、instructions / skill / レビュー指針に追記する。Copilot Memory も活用し、毎回の説明をなくす。</p><span class="tag t-green">継続改善</span></div>
-    <div class="card reveal d1"><div class="icon">📊</div><h3>スキルを評価（eval）する</h3><p>スキルやプロンプトを「受け入れ条件で採点 → 失敗分析 → 改善」のループで鍛える。感覚ではなく結果で調整。</p><span class="tag t-orange">evals</span></div>
+    <div class="card reveal d1"><div class="icon">📊</div><h3>スキルを評価（eval）する</h3><p>スキルやプロンプトを「受け入れ条件で採点 → 失敗分析 → 改善」のループで鍛える。感覚ではなく結果で調整。GitHub Copilot Evals の <code>/eval</code> で、スキル・エージェント・MCP の変更前後を比較できる。</p><span class="tag t-orange">evals</span></div>
     <div class="card reveal d2"><div class="icon">🎚</div><h3>モデルと推論の深さを選ぶ</h3><p>軽い作業は速いモデル、設計や難しいデバッグは高推論モデル。品質・コスト・速度のバランスをタスクごとに調整。</p><span class="tag t-purple">モデル選択</span></div>
     <div class="card reveal"><div class="icon">🔍</div><h3>まず「説明させる」</h3><p>知らないコードは修正前に「この処理の流れを説明して」「影響範囲は？」と聞く。理解してから変更させると事故が減る。</p><span class="tag t-blue">Ask</span></div>
     <div class="card reveal d1"><div class="icon">🖥</div><h3>CLI / ターミナル連携</h3><p>Copilot CLI でビルド・テスト・git 操作込みのタスクをターミナルから実行。<code>gh</code> と組み合わせて Issue/PR 操作も自動化。</p><span class="tag t-green">CLI</span></div>
@@ -597,6 +638,163 @@ description: <span class="c-s">バグを再現テストから修正する専任�
   </div>
 </section>
 
+<!-- ===== TRENDS: 定期更新ブロック ここから（更新手順: docs/trends/UPDATING.md） ===== -->
+<section id="trends" data-updated="2026-12-19">
+  <div class="sec-num reveal">CHAPTER 11 ・ LATEST</div>
+  <h2 class="reveal">最近ではこうやっている ― 最新トレンド</h2>
+  <p class="sec-lead reveal">Copilot は毎週のように更新されています。ここでは公式 Changelog などの一次情報から「開発のやり方が変わる」ものだけを拾い、<b>以前はこうだった → 最近はこうやる</b> の形でまとめています。このセクションは定期的に差し替えます。</p>
+
+  <div class="trend-head reveal">
+    <span><span class="live"></span>&nbsp; 最終更新日：<b><time datetime="2026-12-19">2026-12-19</time></b></span>
+    <span>調査対象：<b>2026-11-01 〜 2026-12-18</b></span>
+    <span>主な出典：<a href="https://github.blog/changelog/label/copilot/" target="_blank" rel="noopener">GitHub Changelog（Copilot）</a></span>
+  </div>
+
+  <h3 class="reveal" style="margin-bottom:12px">🔄 2026 年末の「標準フロー」 ― ステージをクリック</h3>
+  <div class="reveal">
+    <div class="flow" id="flow">
+      <div class="stage on" data-d="Issue に <b>bug</b> などのラベルが付くと、それ自体がトリガーになります。本文は CHAPTER 06 のとおり「プロンプト」として書いておくのが前提。"><span class="em">🏷</span><b>Issue 起票</b><small>ラベル付け</small></div>
+      <div class="stage" data-d="<b>Copilot Automations</b> がクラウドで自律実行。再現を試み、手順と証拠（ログ・スクショ）を Issue の artifact として添付します。人が毎回エージェントを起動する必要はありません。"><span class="em">🔁</span><b>Automation</b><small>再現・証拠添付</small></div>
+      <div class="stage" data-d="クラウドエージェントが修正。<b>computer use</b> でサンドボックス内のブラウザ・アプリを操作して動作確認し、スクショや動画を PR に添付。人はサンドボックスのターミナルやポート転送で自分でも触れます。"><span class="em">☁️</span><b>修正＋自己検証</b><small>computer use</small></div>
+      <div class="stage" data-d="<b>Copilot code review</b> は <b>Adaptive</b> で PR のリスクに応じて深さを自動選択。シークレット・依存の脆弱性・ライセンスもマージ前に指摘されます。"><span class="em">🔍</span><b>AI レビュー</b><small>Adaptive＋スキャン</small></div>
+      <div class="stage" data-d="<b>Agent Merge</b> が CI 失敗・コンフリクト・レビュー指摘・コードスキャンアラートを自動で対応。組織の PR ポリシーで全 PR に自動有効化も可能です。"><span class="em">🤝</span><b>Agent Merge</b><small>阻害要因を自動解消</small></div>
+      <div class="stage" data-d="人間は <b>「意図どおりか」「何が壊れうるか」</b> だけを判断して承認。最終責任は人間、の原則は変わりません。"><span class="em">🧑‍💻</span><b>人が承認</b><small>意図と影響を判断</small></div>
+      <span class="packet" id="packet"></span>
+    </div>
+    <div class="flow-detail" id="flowDetail"></div>
+  </div>
+
+  <div class="tfilters reveal" id="tfilters">
+    <button class="ptab on" data-f="all">すべて</button>
+    <button class="ptab" data-f="agent">🤖 エージェント運用</button>
+    <button class="ptab" data-f="review">🔍 レビュー・安全</button>
+    <button class="ptab" data-f="verify">🧪 検証</button>
+    <button class="ptab" data-f="custom">🧩 カスタマイズ・共有</button>
+    <button class="ptab" data-f="efficiency">⚙️ モデル・効率</button>
+  </div>
+
+  <div class="grid g3" id="trendGrid">
+    <!-- トレンドカード: 1 枚 = 1 article。新しいものを先頭側に追加 -->
+    <article class="card trend reveal" data-cat="agent" data-date="2026-12-15">
+      <div class="trend-meta"><span class="tag t-green">提供中</span><time datetime="2026-12-15">2026-12-15</time></div>
+      <div class="icon">🔁</div>
+      <h3>定型作業は「Automations」に常駐させる</h3>
+      <div class="ba"><div class="was"><b>以前</b>毎回チャットを開いて、エージェントに同じ依頼をしていた</div><div class="now"><b>最近</b>トリガー＋プロンプト＋許可ツールを組み合わせ、クラウドで自律実行。リポジトリ間コピーやリンク共有も可能に</div></div>
+      <p class="how">💡 例：<code>bug</code> ラベルの Issue を自動で再現して証拠を artifact に添付／Ready for review の PR をブラウザでテストし動画を添付</p>
+      <a class="srcl" href="https://github.blog/changelog/2026-12-15-copilot-automations-easier-sharing-and-new-tools/" target="_blank" rel="noopener">出典：GitHub Changelog ↗</a>
+    </article>
+
+    <article class="card trend reveal d1" data-cat="review" data-date="2026-12-15">
+      <div class="trend-meta"><span class="tag t-green">提供中</span><time datetime="2026-12-15">2026-12-15</time></div>
+      <div class="icon">🤝</div>
+      <h3>マージまでの「雑用」は Agent Merge に</h3>
+      <div class="ba"><div class="was"><b>以前</b>CI の失敗やレビュー指摘を人が見て、その都度エージェントに再依頼</div><div class="now"><b>最近</b>「Watch and fix」で CI 失敗・コンフリクト・Copilot や人のレビュー指摘・コードスキャンアラートまで自動対応。PR ポリシーで組織一括有効化も</div></div>
+      <p class="how">💡 何を自動修正させるかを選んで有効化し、人は最終承認に集中。利用分は PR 作成者に課金される点に注意</p>
+      <a class="srcl" href="https://github.blog/changelog/2026-12-15-agent-merge-in-the-cloud-adds-review-fixes-and-easier-rollout-at-scale/" target="_blank" rel="noopener">出典：GitHub Changelog ↗</a>
+    </article>
+
+    <article class="card trend reveal d2" data-cat="review" data-date="2026-12-15">
+      <div class="trend-meta"><span class="tag t-green">GA</span><time datetime="2026-12-15">2026-12-15</time></div>
+      <div class="icon">🎚</div>
+      <h3>レビューの深さは「Adaptive」に任せる</h3>
+      <div class="ba"><div class="was"><b>以前</b>どの PR も同じ深さで AI レビュー</div><div class="now"><b>最近</b>Adaptive が PR の複雑さ・リスクから Lite / Balanced / Max を選択。Max は複数プロバイダーのモデルで独立にレビューして統合。2027-01-14 から既定が Adaptive に</div></div>
+      <p class="how">💡 認証・共有ライブラリなど高リスク PR は Max を手動指定。上限は組織／リポジトリ設定で制御（Max はクレジット消費大）。重要度フィルタで指摘を絞り込める</p>
+      <a class="srcl" href="https://github.blog/changelog/2026-12-15-copilot-code-review-max-adaptive-security-scans-and-holiday-discount/" target="_blank" rel="noopener">出典：GitHub Changelog ↗</a>
+    </article>
+
+    <article class="card trend reveal" data-cat="review" data-date="2026-12-15">
+      <div class="trend-meta"><span class="tag t-green">GA ＋ 一部プレビュー</span><time datetime="2026-12-15">2026-12-15</time></div>
+      <div class="icon">🔐</div>
+      <h3>セキュリティは「マージ前・開発中」に前倒し</h3>
+      <div class="ba"><div class="was"><b>以前</b>シークレット漏れや脆弱な依存は、マージ後のスキャンで発覚</div><div class="now"><b>最近</b>Copilot code review が追加行のシークレット・依存の脆弱性・ライセンスを PR 上で指摘。CLI / app では <code>/security-review</code> で作業中の差分も検査</div></div>
+      <p class="how">💡 エージェントへの完了条件に「PR を出す前に security-review を実行」を入れる</p>
+      <a class="srcl" href="https://github.blog/changelog/2026-11-17-secret-scanning-on-demand-for-developers-and-agents/" target="_blank" rel="noopener">出典：GitHub Changelog ↗</a>
+    </article>
+
+    <article class="card trend reveal d1" data-cat="verify" data-date="2026-12-15">
+      <div class="trend-meta"><span class="tag t-orange">提供中 / 一部プレビュー</span><time datetime="2026-12-15">2026-12-15</time></div>
+      <div class="icon">🖥</div>
+      <h3>エージェントに「画面を操作して確かめさせる」</h3>
+      <div class="ba"><div class="was"><b>以前</b>UI の確認は、人がローカルで起動してチェック</div><div class="now"><b>最近</b>computer use でクラウドサンドボックス内のブラウザやアプリを操作して確認し、スクショ・動画を証拠として返す。手元のブラウザを操作する Browser use（プレビュー）も</div></div>
+      <p class="how">💡 完了条件に「変更画面のスクリーンショット（または動画）を添付」を入れる。サインインや機微な操作は人が行う</p>
+      <a class="srcl" href="https://github.blog/changelog/2026-12-15-github-copilot-computer-use-available-on-linux-and-in-the-cloud-select-an-option/" target="_blank" rel="noopener">出典：GitHub Changelog ↗</a>
+    </article>
+
+    <article class="card trend reveal d2" data-cat="verify" data-date="2026-12-15">
+      <div class="trend-meta"><span class="tag t-green">GA</span><time datetime="2026-12-15">2026-12-15</time></div>
+      <div class="icon">🧪</div>
+      <h3>クラウドの作業環境に「入って」確かめる</h3>
+      <div class="ba"><div class="was"><b>以前</b>エージェントの成果は、ブランチをチェックアウトしてローカルで再現</div><div class="now"><b>最近</b>クラウドサンドボックスのファイル閲覧・ターミナル・ポート転送が GA。動いているアプリを自分のブラウザで直接触れる。Tailscale で社内リソースにも限定接続</div></div>
+      <p class="how">💡 失敗したテストをサンドボックスのターミナルで自分も実行し、結果を踏まえて次の指示を出す。接続先は Tailscale grants で最小限に</p>
+      <a class="srcl" href="https://github.blog/changelog/2026-12-15-new-ways-to-build-and-test-with-copilot-in-the-cloud/" target="_blank" rel="noopener">出典：GitHub Changelog ↗</a>
+    </article>
+
+    <article class="card trend reveal" data-cat="custom" data-date="2026-12-17">
+      <div class="trend-meta"><span class="tag t-green">GA / 提供中</span><time datetime="2026-12-17">2026-12-17</time></div>
+      <div class="icon">🧳</div>
+      <h3>カスタマイズは「プラグイン」と「dotfiles」で配る</h3>
+      <div class="ba"><div class="was"><b>以前</b>スキルやエージェント定義を、各自がコピーして手元に設定</div><div class="now"><b>最近</b>チーム単位で承認済みプラグインを既定で有効化。個人のスキル・エージェント・指示は dotfiles リポジトリの <code>.copilot/</code> からクラウドセッションへ同期</div></div>
+      <p class="how">💡 リポジトリ固有 → <code>.github/</code>、チーム共通 → プラグイン、個人の流儀 → dotfiles の 3 層で整理する</p>
+      <a class="srcl" href="https://github.blog/changelog/2026-12-17-sync-your-copilot-customizations-to-the-cloud-with-dotfiles/" target="_blank" rel="noopener">出典：GitHub Changelog ↗</a>
+    </article>
+
+    <article class="card trend reveal d1" data-cat="custom" data-date="2026-11-17">
+      <div class="trend-meta"><span class="tag t-orange">プレビュー</span><time datetime="2026-11-17">2026-11-17</time></div>
+      <div class="icon">📊</div>
+      <h3>スキルやエージェントは「eval」で回帰テスト</h3>
+      <div class="ba"><div class="was"><b>以前</b>スキルを直したら、何度か試して「良さそう」で判断</div><div class="now"><b>最近</b>GitHub Copilot Evals の <code>/eval</code> で、スキル・カスタムエージェント・MCP ツールの再現可能なテストを作成・実行し、変更前後を比較</div></div>
+      <p class="how">💡 スキルを変更する PR には eval の before / after を添える</p>
+      <a class="srcl" href="https://github.blog/changelog/2026-11-17-github-copilot-evals-is-now-in-public-preview/" target="_blank" rel="noopener">出典：GitHub Changelog ↗</a>
+    </article>
+
+    <article class="card trend reveal d2" data-cat="agent" data-date="2026-12-04">
+      <div class="trend-meta"><span class="tag t-orange">プレビュー / 実験的</span><time datetime="2026-12-04">2026-12-04</time></div>
+      <div class="icon">📥</div>
+      <h3>並列セッションは「受信箱」で捌く</h3>
+      <div class="ba"><div class="was"><b>以前</b>複数のチャットタブを行き来して、どれが入力待ちか見失う</div><div class="now"><b>最近</b>VS Code の Agents ウィンドウでセッションを横断管理。Inbox モードで要対応のものが上に。SSH / WSL / Dev Container 上でもエージェントを実行</div></div>
+      <p class="how">💡 依存の追加など試験的な作業は、Dev Container の隔離環境＋サンドボックスで走らせる</p>
+      <a class="srcl" href="https://github.blog/changelog/2026-12-04-github-copilot-in-visual-studio-code-november-2026-releases/" target="_blank" rel="noopener">出典：GitHub Changelog ↗</a>
+    </article>
+
+    <article class="card trend reveal" data-cat="efficiency" data-date="2026-11-17">
+      <div class="trend-meta"><span class="tag t-green">提供中</span><time datetime="2026-11-17">2026-11-17</time></div>
+      <div class="icon">🧠</div>
+      <h3>モデル選びは「Fusion」に任せる選択肢も</h3>
+      <div class="ba"><div class="was"><b>以前</b>タスクごとに人がモデルを選び分け</div><div class="now"><b>最近</b>Copilot Fusion を選び努力レベルを決めると、タスクに応じてモデルの選択・協調を任せられる。github.com / Visual Studio / Mobile にも拡大</div></div>
+      <p class="how">💡 迷ったら Fusion、挙動やコストを固定したい定型処理は特定モデルを指定</p>
+      <a class="srcl" href="https://github.blog/changelog/2026-11-17-github-copilot-fusion-updates-more-availability-benchmarks-and-models/" target="_blank" rel="noopener">出典：GitHub Changelog ↗</a>
+    </article>
+
+    <article class="card trend reveal d1" data-cat="efficiency" data-date="2026-12-12">
+      <div class="trend-meta"><span class="tag t-orange">プレビュー</span><time datetime="2026-12-12">2026-12-12</time></div>
+      <div class="icon">⚙️</div>
+      <h3>ツール呼び出しと判定を「まとめて・軽く」</h3>
+      <div class="ba"><div class="was"><b>以前</b>ツールを 1 回呼ぶたびにモデルへ戻り、往復とトークンがかさむ</div><div class="now"><b>最近</b>プログラマティックツール呼び出しで、モデルが短い JS を書いて複数の呼び出しを連結し最終結果だけ返す。分類・ルーティングは decision モデルで 1 回の推論に</div></div>
+      <p class="how">💡 自動化ワークフローの「エスカレーション要否」判定などを <code>copilot -p --decision</code> で軽量化</p>
+      <a class="srcl" href="https://github.blog/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/" target="_blank" rel="noopener">出典：GitHub Changelog ↗</a>
+    </article>
+
+    <article class="card trend reveal d2" data-cat="custom" data-date="2026-12-16">
+      <div class="trend-meta"><span class="tag t-orange">プレビュー</span><time datetime="2026-12-16">2026-12-16</time></div>
+      <div class="icon">🧩</div>
+      <h3>MCP は「対話できる UI」へ</h3>
+      <div class="ba"><div class="was"><b>以前</b>MCP ツールの結果はテキストで返ってくるだけ</div><div class="now"><b>最近</b>MCP Apps で、チャート・ダッシュボード・フォームを会話内やサイドパネルで直接操作。Azure DevOps・Trello・Cypress などのコネクタも拡充</div></div>
+      <p class="how">💡 監視系 MCP のグラフを見ながら影響調査 → そのまま Issue 化（Observe フェーズ）</p>
+      <a class="srcl" href="https://github.blog/changelog/2026-12-16-mcp-apps-in-ghcp-app-public-preview/" target="_blank" rel="noopener">出典：GitHub Changelog ↗</a>
+    </article>
+  </div>
+
+  <div class="callout reveal"><b>📌 変わらない原則：</b>道具が自律的になるほど、<b>Issue（プロンプト）の質</b>・<b>完了条件と検証手段</b>・<b>人による最終判断</b>の重要性は増します。新機能は CHAPTER 01〜10 の原則の上に載せて使いましょう。</div>
+
+  <div class="trend-log reveal">
+    <h3>🗓 更新履歴</h3>
+    <ol>
+      <li><time datetime="2026-12-19">2026-12-19</time>初版：2026 年 11〜12 月の GitHub Changelog から 12 トレンドと「標準フロー」を追加。CHAPTER 01 / 07 / 08 の記述を最新化</li>
+    </ol>
+  </div>
+</section>
+<!-- ===== TRENDS: 定期更新ブロック ここまで ===== -->
+
 <section id="sources">
   <div class="sec-num reveal">REFERENCES</div>
   <h2 class="reveal">出典・さらに学ぶ</h2>
@@ -609,6 +807,7 @@ description: <span class="c-s">バグを再現テストから修正する専任�
     <li><a href="https://copilot-academy.github.io/workshops/copilot-customization/copilot_customization_handbook" target="_blank" rel="noopener">Copilot Academy – GitHub Copilot Customization Handbook</a></li>
     <li><a href="https://github.github.com/spec-kit/" target="_blank" rel="noopener">GitHub Spec Kit（仕様駆動開発ツールキット）</a></li>
     <li><a href="https://github.com/microsoft/skills" target="_blank" rel="noopener">microsoft/skills – スキル・カスタムエージェント・指示ファイルの実例集</a></li>
+    <li><a href="https://github.blog/changelog/label/copilot/" target="_blank" rel="noopener">GitHub Changelog – Copilot（CHAPTER 11 の各トレンドの出典は各カードに記載）</a></li>
   </ul>
   <p class="reveal" style="color:var(--muted);font-size:.85em;margin-top:16px">※ 機能名・UI は頻繁に更新されます。最新情報は公式ドキュメントを確認してください（2026年12月時点の情報で作成）。</p>
 </section>
@@ -670,7 +869,7 @@ description: <span class="c-s">バグを再現テストから修正する専任�
     {i:'🗺', t:'Plan モード', tags:['計画','合意'], l:['実装前に方針・変更ファイル・リスクを整理','不明点を質問させてから計画を確定','承認後にエージェントへハンドオフ']},
     {i:'🛠', t:'Agent モード（IDE / CLI）', tags:['ローカル','複数ファイル'], l:['複数ファイルの編集・コマンド実行・テストまで自律的に','あなたの手元で、対話しながら進める','ターミナル派は Copilot CLI']},
     {i:'☁️', t:'クラウドエージェント（Issue アサイン）', tags:['非同期','PR作成'], l:['Issue をアサインするとサンドボックスで作業し PR を作る','PC を閉じても進む。並列で複数タスク','PR コメントで @copilot に修正依頼']},
-    {i:'🔁', t:'自動化（code review / Agent Merge / ワークフロー）', tags:['CI連携','継続運用'], l:['PR に自動レビュー、CI失敗やコンフリクトの自動対応','Issue のラベル付け・トリアージを自動化','人は承認とルール設計に集中']}
+    {i:'🔁', t:'自動化（Automations / code review / Agent Merge）', tags:['CI連携','継続運用'], l:['トリガー＋プロンプト＋許可ツールで、クラウドで定期・イベント実行（Copilot Automations）','PR に自動レビュー。Agent Merge が CI 失敗・コンフリクト・レビュー指摘まで自動対応','人は承認とルール設計に集中']}
   ];
   const r = document.getElementById('autonomy');
   const render = () => {
@@ -694,7 +893,7 @@ description: <span class="c-s">バグを再現テストから修正する専任�
 
 /* ---------- prompt tabs ---------- */
 (() => {
-  const tabs = document.querySelectorAll('.ptab'), panels = document.querySelectorAll('.ppanel');
+  const tabs = document.querySelectorAll('#ptabs .ptab'), panels = document.querySelectorAll('.ppanel');
   tabs.forEach(t => t.addEventListener('click', () => {
     tabs.forEach(x=>x.classList.remove('on')); t.classList.add('on');
     panels.forEach((p,i)=>p.classList.toggle('on', i===+t.dataset.p));
@@ -749,6 +948,34 @@ document.querySelectorAll('.layer').forEach(l => l.addEventListener('click', e =
 
 /* ---------- flip cards ---------- */
 document.querySelectorAll('.flip').forEach(f => f.addEventListener('click', () => f.classList.toggle('on')));
+
+/* ---------- trends: standard flow ---------- */
+(() => {
+  const flow = document.getElementById('flow'), stages = [...flow.querySelectorAll('.stage')];
+  const packet = document.getElementById('packet'), detail = document.getElementById('flowDetail');
+  let cur = 0, user = false;
+  const sel = k => {
+    cur = k;
+    stages.forEach((s,i) => { s.classList.toggle('on', i===k); s.classList.toggle('done', i<k); });
+    const s = stages[k];
+    packet.style.left = (s.offsetLeft + s.offsetWidth/2) + 'px';
+    packet.style.top = s.offsetTop + 'px';
+    detail.innerHTML = `<b>STEP ${k+1}.</b> ` + s.dataset.d;
+  };
+  stages.forEach((s,i) => s.addEventListener('click', () => { user = true; sel(i); }));
+  addEventListener('resize', () => sel(cur));
+  setInterval(() => { if (!user) sel((cur+1) % stages.length); }, 3200);
+  sel(0);
+})();
+
+/* ---------- trends: category filter ---------- */
+(() => {
+  const btns = document.querySelectorAll('#tfilters .ptab'), cards = document.querySelectorAll('#trendGrid .trend');
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.classList.toggle('on', x===b));
+    cards.forEach(c => { c.classList.toggle('hide', b.dataset.f!=='all' && c.dataset.cat!==b.dataset.f); c.classList.add('in'); });
+  }));
+})();
 
 /* ---------- checklist ---------- */
 (() => {
